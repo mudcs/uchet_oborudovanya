@@ -1,0 +1,119 @@
+﻿@model postgreapp.Models.Equipment
+
+@{
+    ViewData["Title"] = "Редактирование оборудования";
+}
+
+<h1>Редактирование оборудования</h1>
+
+<h4>Оборудование</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+
+            <div class="form-group">
+                <label asp-for="Name" class="control-label">Название</label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="SerialNumber" class="control-label"></label>
+                <input asp-for="SerialNumber" class="form-control" />
+                <span asp-validation-for="SerialNumber" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="EmployeeId" class="control-label">Ответственный сотрудник</label>
+                <select asp-for="EmployeeId" class="form-control" asp-items="@(ViewData["EmployeeList"] as SelectList)">
+                    <option disabled>-- Выберите сотрудника --</option>
+                </select>
+                <span asp-validation-for="EmployeeId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="purchase_date" class="control-label">Дата покупки</label>
+                <input asp-for="purchase_date" type="date" class="form-control" />
+                <span asp-validation-for="purchase_date" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="warranty_period" class="control-label">Гарантийный срок (мес.)</label>
+                <input asp-for="warranty_period" class="form-control" />
+                <span asp-validation-for="warranty_period" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="last_maintenance_date" class="control-label">Дата последнего обслуживания</label>
+                <input asp-for="last_maintenance_date" type="date" class="form-control" />
+                <span asp-validation-for="last_maintenance_date" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="next_maintenance_date" class="control-label">Дата следующего обслуживания</label>
+                <input asp-for="next_maintenance_date" type="date" class="form-control" />
+                <span asp-validation-for="next_maintenance_date" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="StatusId" class="control-label">Статус</label>
+                <select asp-for="StatusId" class="form-control" asp-items="@(ViewData["StatusList"] as SelectList)">
+                    <option disabled>-- Выберите статус --</option>
+                </select>
+                <span asp-validation-for="StatusId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="replacement_date" class="control-label">Дата замены</label>
+                <input asp-for="replacement_date" type="date" class="form-control" />
+                <span asp-validation-for="replacement_date" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="replacement_reason" class="control-label">Причина замены</label>
+                <input asp-for="replacement_reason" class="form-control" />
+                <span asp-validation-for="replacement_reason" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="LocationId" class="control-label">Местоположение</label>
+                <select asp-for="LocationId" class="form-control" asp-items="@(ViewData["LocationList"] as SelectList)">
+                    <option disabled>-- Выберите местоположение --</option>
+                </select>
+                <span asp-validation-for="LocationId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="CategoryId" class="control-label">Категория</label>
+                <select asp-for="CategoryId" class="form-control" asp-items="@(ViewData["CategoryList"] as SelectList)">
+                    <option disabled>-- Выберите категорию --</option>
+                </select>
+                <span asp-validation-for="CategoryId" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="ManufacturerId" class="control-label">Производитель</label>
+                <select asp-for="ManufacturerId" class="form-control" asp-items="@(ViewData["ManufacturerList"] as SelectList)">
+                    <option disabled selected>-- Выберите производителя --</option>
+                </select>
+                <span asp-validation-for="ManufacturerId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mt-2">
+                <input type="submit" value="Сохранить" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Вернуться к списку</a>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

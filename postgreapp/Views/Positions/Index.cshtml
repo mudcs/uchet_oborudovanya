@@ -1,0 +1,33 @@
+﻿@model IEnumerable<postgreapp.Models.Position>
+
+@{
+    ViewData["Title"] = "Список должностей";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<p>
+    <a asp-controller="Positions" asp-action="Create" class="btn btn-success">Добавить новую должность</a>
+</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Название должности</th>
+            <th class="text-end">Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var position in Model)
+        {
+            <tr>
+                <td>@position.Name</td>
+                <td class="text-end">
+                    <a asp-controller="Positions" asp-action="Edit" asp-route-id="@position.Id" class="btn btn-sm btn-primary">Редактировать</a>
+                    <a asp-controller="Positions" asp-action="Details" asp-route-id="@position.Id" class="btn btn-sm btn-info">Детали</a>
+                    <a asp-controller="Positions" asp-action="Delete" asp-route-id="@position.Id" class="btn btn-sm btn-danger">Удалить</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

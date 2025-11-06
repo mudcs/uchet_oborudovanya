@@ -1,0 +1,28 @@
+﻿@model postgreapp.Models.Assignment
+
+@{
+    ViewData["Title"] = "Детали назначения";
+}
+
+<h1>Детали назначения</h1>
+
+<hr />
+<dl class="row">
+    <dt class="col-sm-3">Оборудование</dt>
+    <dd class="col-sm-9">@Model.Equipment.Name</dd>
+
+    <dt class="col-sm-3">Сотрудник</dt>
+    <dd class="col-sm-9">@Model.Employee.FullName</dd>
+
+    <dt class="col-sm-3">Дата назначения</dt>
+    <dd class="col-sm-9">@Model.AssignmentDate.ToShortDateString()</dd>
+
+    <dt class="col-sm-3">Дата возврата</dt>
+    <dd class="col-sm-9">
+        @(Model.ReturnDate.HasValue ? Model.ReturnDate.Value.ToShortDateString() : "Не возвращено")
+    </dd>
+
+</dl>
+
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Редактировать</a>
+<a asp-action="Index" class="btn btn-secondary">Назад</a>

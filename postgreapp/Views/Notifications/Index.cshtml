@@ -1,0 +1,157 @@
+﻿@model List<postgreapp.Models.EquipmentNotification>
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Уведомления и календарь обслуживания";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2 class="mb-4">Уведомления по оборудованию</h2>
+
+<div class="alert alert-info" role="alert">
+    Здесь отображаются важные уведомления о предстоящем или просроченном обслуживании и сроках гарантии.
+</div>
+
+@if (!Model.Any(m => !string.IsNullOrEmpty(m.NotificationMessage)))
+{
+    <div class="alert alert-success">
+        Нет активных уведомлений. Всё оборудование в актуальном состоянии.
+    </div>
+}
+else
+{
+    <ul class="list-group mb-5">
+        @foreach (var item in Model)
+        {
+            if (!string.IsNullOrEmpty(item.NotificationMessage))
+            {
+                <li class="list-group-item d-flex justify-content-between align-items-start">
+                    <div class="ms-2 me-auto">
+                        <div class="fw-bold">@item.Name (@item.SerialNumber)</div>
+                        @item.NotificationMessage
+                    </div>
+                </li>
+            }
+        }
+    </ul>
+}
+
+<h2 class="mb-3">Календарь обслуживания</h2>
+
+<table class="table table-bordered table-hover">
+    <thead class="table-light">
+        <tr>
+            <th>Название оборудования</th>
+            <th>Серийный номер</th>
+            <th>Дата последнего ТО</th>
+            <th>Следующее ТО</th>
+            <th>Гарантия до</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Name</td>
+                <td>@item.SerialNumber</td>
+                <td>@(item.LastMaintenanceDate != DateTime.MinValue ? item.LastMaintenanceDate.ToString("dd.MM.yyyy") : "—")</td>
+                <td>@(item.NextMaintenanceDate != DateTime.MinValue ? item.NextMaintenanceDate.ToString("dd.MM.yyyy") : "—")</td>
+                <td>@(item.ReplacementDate != DateTime.MinValue ? item.ReplacementDate.ToString("dd.MM.yyyy") : "—")</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<div id="calendar" class="mt-5"></div>
+
+<!-- Модальное окно события -->
+<div class="modal fade" id="eventModal" tabindex="-1" aria-labelledby="eventModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="eventModalLabel">Событие</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body" id="eventModalBody">
+                <!-- Данные события будут подставлены через JS -->
+            </div>
+            <div class="modal-footer">
+                <a id="performActionButton" class="btn btn-primary" href="#">Провести обслуживание</a>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var calendarEl = document.getElementById('calendar');
+
+            var equipmentIds = @Html.Raw(JsonSerializer.Serialize(ViewBag.EquipmentIds));
+
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                locale: 'ru',
+                height: 'auto',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: ''
+                },
+                eventClick: function (info) {
+                    var modalTitle = document.getElementById('eventModalLabel');
+                    var modalBody = document.getElementById('eventModalBody');
+                    var performActionButton = document.getElementById('performActionButton');
+
+                    var eventType = info.event.title.split(":")[0].trim();
+                    var equipmentName = info.event.title.split(":").slice(1).join(":").trim();
+
+                    modalTitle.textContent = info.event.title;
+                    modalBody.innerHTML = `
+                        <p><strong>Дата события:</strong> ${info.event.start.toLocaleDateString('ru-RU')}</p>
+                        <p><strong>Тип события:</strong> ${eventType}</p>
+                        <p><strong>Оборудование:</strong> ${equipmentName}</p>
+                    `;
+
+                    // Найти ID оборудования по серийному номеру
+                    var serialMatch = equipmentName.match(/\(S\/N:\s*([^)]+)\)/);
+                    var serialNumber = serialMatch ? serialMatch[1].trim() : null;
+
+                           if (serialNumber && equipmentIds.hasOwnProperty(serialNumber)) {
+            var equipmentId = equipmentIds[serialNumber];
+            var maintenanceDate = info.event.start.toISOString().split('T')[0]; // yyyy-MM-dd
+            performActionButton.href = `/MaintenanceRecords/Create?equipmentId=${equipmentId}&maintenanceDate=${maintenanceDate}`;
+        } else {
+            performActionButton.href = "#";
+        }
+
+
+                    var myModal = new bootstrap.Modal(document.getElementById('eventModal'));
+                    myModal.show();
+                },
+                events: @Html.Raw(JsonSerializer.Serialize(
+             Model.SelectMany(item => new[] {
+                    item.NextMaintenanceDate != DateTime.MinValue ? new {
+                        title = $"ТО: {item.Name} (S/N: {item.SerialNumber})",
+                        start = item.NextMaintenanceDate.ToString("yyyy-MM-dd"),
+                        color = "#ffc107"
+                    } : null,
+                    item.ReplacementDate != DateTime.MinValue ? new {
+                        title = $"Замена: {item.Name} (S/N: {item.SerialNumber})",
+                        start = item.ReplacementDate.ToString("yyyy-MM-dd"),
+                        color = "#dc3545"
+                    } : null,
+                    item.LastMaintenanceDate != DateTime.MinValue ? new {
+                        title = $"Прошедшее ТО: {item.Name} (S/N: {item.SerialNumber})",
+                        start = item.LastMaintenanceDate.ToString("yyyy-MM-dd"),
+                        color = "#198754"
+                    } : null
+                }).Where(e => e != null)
+         ))
+            });
+
+            calendar.render();
+        });
+    </script>
+}

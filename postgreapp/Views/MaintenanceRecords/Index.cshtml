@@ -1,0 +1,41 @@
+﻿@model IEnumerable<postgreapp.Models.MaintenanceRecord>
+
+@{
+    ViewData["Title"] = "Список записей о техобслуживании";
+}
+
+<h1>Список записей о техобслуживании</h1>
+
+<p>
+    <a asp-action="Create">Создать новую запись</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Оборудование</th>
+            <th>Серийный номер</th>
+            <th>Дата техобслуживания</th>
+            <th>Описание</th>
+            <th>Сотрудник</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Equipment?.Name</td>
+                <td>@item.Equipment.SerialNumber</td>
+                <td>@item.MaintenanceDate.ToString("dd.MM.yyyy")</td>
+                <td>@item.Description</td>
+                <td>@item.Employee?.FullName</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.Id">Редактировать</a> |
+                    <a asp-action="Details" asp-route-id="@item.Id">Подробнее</a> |
+                    <a asp-action="Delete" asp-route-id="@item.Id">Удалить</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

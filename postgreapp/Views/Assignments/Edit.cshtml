@@ -1,0 +1,50 @@
+﻿@model postgreapp.Models.Assignment
+
+@{
+    ViewData["Title"] = "Редактирование назначения";
+}
+
+<h1>Редактирование назначения</h1>
+
+<hr />
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Edit">
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group mb-3">
+                <label asp-for="EquipmentId" class="form-label">Оборудование</label>
+                <select asp-for="EquipmentId" class="form-select" asp-items="ViewBag.EquipmentId"></select>
+                <span asp-validation-for="EquipmentId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="EmployeeId" class="form-label">Сотрудник</label>
+                <select asp-for="EmployeeId" class="form-select" asp-items="ViewBag.EmployeeId"></select>
+                <span asp-validation-for="EmployeeId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="AssignmentDate" class="form-label">Дата назначения</label>
+                <input asp-for="AssignmentDate" class="form-control" type="date" />
+                <span asp-validation-for="AssignmentDate" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-4">
+                <label asp-for="ReturnDate" class="form-label">Дата возврата</label>
+                <input asp-for="ReturnDate" class="form-control" type="date" />
+                <span asp-validation-for="ReturnDate" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+            <a asp-action="Index" class="btn btn-secondary">Отмена</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

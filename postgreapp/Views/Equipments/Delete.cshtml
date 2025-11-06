@@ -1,0 +1,46 @@
+﻿@model postgreapp.Models.Equipment
+
+@{
+    ViewData["Title"] = "Удалить оборудование";
+}
+
+<h1>Удалить оборудование</h1>
+
+<h3>Вы уверены, что хотите удалить это оборудование?</h3>
+<div>
+    <h4>Оборудование</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">Название</dt>
+        <dd class="col-sm-10">@Model.Name</dd>
+
+        <dt class="col-sm-2">Серийный номер</dt>
+        <dd class="col-sm-10">@Model.SerialNumber</dd>
+
+        <dt class="col-sm-2">Ответственный</dt>
+        <dd class="col-sm-10">@Model.Employee?.FullName</dd>
+
+        <dt class="col-sm-2">Дата покупки</dt>
+        <dd class="col-sm-10">@Model.purchase_date.ToShortDateString()</dd>
+
+        <dt class="col-sm-2">Местоположение</dt>
+        <dd class="col-sm-10">@Model.Location?.Name</dd>
+
+        <dt class="col-sm-2">Категория</dt>
+        <dd class="col-sm-10">@Model.Category?.Name</dd>
+
+        <dt class="col-sm-2">Статус</dt>
+        <dd class="col-sm-10">@Model.Status?.Name</dd>
+
+        <dt class="col-sm-2">Производитель</dt>
+        <dd class="col-sm-10">@Model.Manufacturer?.Name</dd>
+
+
+    </dl>
+
+    <form asp-action="Delete">
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger">Удалить</button>
+        <a asp-action="Index" class="btn btn-secondary">Отмена</a>
+    </form>
+</div>

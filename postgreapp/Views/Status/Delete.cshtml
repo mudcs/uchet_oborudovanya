@@ -1,0 +1,27 @@
+﻿@model postgreapp.Models.Status
+
+@{
+    ViewData["Title"] = "Удалить статус";
+}
+
+<h1>Удалить статус</h1>
+
+<h3>Вы уверены, что хотите удалить этот статус?</h3>
+<div>
+    <h4>Статус</h4>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-2">
+            Название
+        </dt>
+        <dd class="col-sm-10">
+            @Html.DisplayFor(model => model.Name)
+        </dd>
+    </dl>
+
+    <form asp-action="Delete">
+        <input type="hidden" asp-for="Id" />
+        <input type="submit" value="Удалить" class="btn btn-danger" /> |
+        <a asp-action="Index" class="btn btn-secondary">Назад к списку</a>
+    </form>
+</div>
